@@ -72,6 +72,8 @@ $('mb').textContent=Math.round(M.tong/1048576); if(DT){document.body.classList.a
 let da=0; function tien(){const p=Math.min(1,da/M.tong),n=Math.floor(p*12.5);[...vach.children].forEach((e,i)=>e.classList.toggle('co',i<n));vach.setAttribute('aria-valuenow',Math.round(p*100));$('noi').textContent=p<1?`Đang tải ${Math.round(da/1048576)} / ${Math.round(M.tong/1048576)} MB`:'Đang mở cổng thị trấn…';}
 async function khuc(t){for(let l=0;;l++){let c=0;try{const r=await fetch(t);if(!r.ok)throw Error(r.status);const d=r.body.getReader(),b=[];for(;;){const{done,value}=await d.read();if(done)break;b.push(value);c+=value.length;da+=value.length;tien();}return b;}catch(e){da-=c;tien();if(l>=3)throw e;await new Promise(x=>setTimeout(x,1000*(l+1)));}}}
 // Safari doc hong Blob lon, nen khong ghep Blob: giai nen tung khuc roi dua thang cho game qua fetch
+// Trinh duyet tu choi khoa chuot (bam Esc roi bam lai ngay): bo qua, dung de Unity bat hop bao loi
+{const g=Element.prototype.requestPointerLock; if(g)Element.prototype.requestPointerLock=function(...a){try{const r=g.apply(this,a); if(r&&r.catch)r.catch(()=>{});}catch(e){}};}
 const KHO={}, fetchGoc=window.fetch.bind(window);
 window.fetch=(u,o)=>{const k=KHO[typeof u==='string'?u.split('/').pop():'']; if(!k)return fetchGoc(u,o); const {ds,kieu}=k; let i=0; delete KHO[u.split('/').pop()];
   const vao=new ReadableStream({pull(c){if(i>=ds.length){c.close();return;}const x=ds[i];ds[i++]=null;c.enqueue(x);}}); return Promise.resolve(new Response(vao.pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':kieu}}));};
